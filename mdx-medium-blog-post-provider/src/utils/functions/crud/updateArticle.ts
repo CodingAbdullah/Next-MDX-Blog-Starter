@@ -1,26 +1,21 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
-import fs from 'fs';
-import path from 'path';
+import loadArticleFile from "../validation/loadArticleFile";
 
-// Delete an article from Supabase
-export default async function updateArticle(articleSlug: string, mdxFileName: string) {
-    // Absolute or relative path to your MDX file
-    const filePath = path.join(__dirname.split('src')[0], 'src', 'markdown', `${mdxFileName}.mdx`);
+// Update an existing article in Supabase from src/markdown/<mdxFileName>.mdx
+// The file's frontmatter is validated against articleFrontmatterSchema before any write,
+// then both the content and the frontmatter-derived metadata are synced to the row.
+export default async function updateArticle(articleSlug: string, mdxFileName: string): Promise<null> {
+    const { metadata, rawContent } = loadArticleFile(mdxFileName.trim());
 
-    // Read the MDX file as a UTF-8 string
-    const mdxContent = fs.readFileSync(filePath, 'utf-8');
-    
-    // Be sure to modify this if need be, according to your needs
     const { data, error } = await getSupabaseClient()
-        .from('Article')
-        .update({ content: mdxContent })
-        .eq('slug', articleSlug.trim());
+        .from("Article")
+        .update({ ...metadata, content: rawContent })
+        .eq("slug", articleSlug.trim());
 
     // Conditionally return to the client, the result
     if (error) {
         throw new Error("Could not update article");
     }
-    else {
-        return data;
-    }
+
+    return data;
 }

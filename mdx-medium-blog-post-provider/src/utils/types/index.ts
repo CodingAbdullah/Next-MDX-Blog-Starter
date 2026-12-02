@@ -33,4 +33,5 @@ export type {
     NewsletterSignupVariantClassNames,
     WelcomeEmailContent,
 } from "./NewsletterType";
+export type { default as ArticleRecordType } from "./ArticleRecordType";
 export type { default as ArticleJsonLdInputType, ArticleJsonLd, JsonLdPerson, JsonLdOrganization } from "./ArticleJsonLdType";

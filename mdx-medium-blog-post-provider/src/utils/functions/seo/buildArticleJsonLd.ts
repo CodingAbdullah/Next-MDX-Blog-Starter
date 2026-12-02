@@ -54,5 +54,5 @@ export default function buildArticleJsonLd(input: ArticleJsonLdInputType): Artic
 
 // Serialise JSON-LD for inline <script> embedding; escaping "<" prevents a value from closing the tag early
 export function serializeJsonLd(data: ArticleJsonLd): string {
-    return JSON.stringify(data).replace(/</g, "\u003c");
+    return JSON.stringify(data).replace(/</g, "\\u003c");
 }

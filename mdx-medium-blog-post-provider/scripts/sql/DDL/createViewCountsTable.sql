@@ -9,18 +9,10 @@ CREATE TABLE view_counts (
 -- Enable Row-Level Security
 ALTER TABLE view_counts ENABLE ROW LEVEL SECURITY;
 
--- Allow select, insert and update for view count tracking
+-- Allow public reads only. Writes go exclusively through the
+-- increment_view_count SECURITY DEFINER function, so clients holding the
+-- anon key cannot insert arbitrary rows or overwrite counts directly.
 CREATE POLICY "Allow select on view_counts"
   ON view_counts
   FOR SELECT
-  USING (true);
-
-CREATE POLICY "Allow insert on view_counts"
-  ON view_counts
-  FOR INSERT
-  WITH CHECK (true);
-
-CREATE POLICY "Allow update on view_counts"
-  ON view_counts
-  FOR UPDATE
   USING (true);

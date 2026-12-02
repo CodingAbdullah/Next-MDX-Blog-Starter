@@ -75,9 +75,10 @@ export function ChatInput({ isLoading, onSendMessage }: ChatInputType): React.JS
                 type="submit"
                 size="icon"
                 disabled={isLoading || !input.trim()}
+                aria-label="Send message"
                 className="shrink-0 bg-green-600 hover:bg-green-700 disabled:bg-green-200 disabled:text-green-500 dark:disabled:bg-green-900/40 dark:disabled:text-green-700 text-white border border-green-500/40"
             >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden />
             </Button>
         </form>
     );

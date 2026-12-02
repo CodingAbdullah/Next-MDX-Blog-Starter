@@ -29,11 +29,7 @@ export default function ArticleHeader({ articleHeaderInformation, viewCount, vie
                     <div>
                         <p className="font-medium text-green-700 dark:text-green-300 text-sm sm:text-base">{ articleHeaderInformation.articleAuthorInfo.authorName }</p>
                         <p className="text-xs sm:text-sm text-green-600/70 dark:text-green-400/70">
-                        Published on {new Date(Date.now()).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                        })} • { articleHeaderInformation.articleReadingTime }
+                        Published on { articleHeaderInformation.articlePublishDate } • { articleHeaderInformation.articleReadingTime }
                         { viewCount !== undefined && (
                             <span className="inline-flex items-center gap-1 ml-2">
                                 • <Eye className="inline h-3 w-3" /> { viewCount.toLocaleString() } views

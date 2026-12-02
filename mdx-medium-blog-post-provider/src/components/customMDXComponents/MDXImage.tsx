@@ -6,7 +6,7 @@ import type { MDXImageType } from "@/utils/types";
 export default function MDXImage(imageProperties: MDXImageType): React.JSX.Element {
     return (
         <figure className='text-center my-6'>
-            <div className="relative inline-block p-4 bg-gray-900/30 rounded-lg border-2 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-all duration-300 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] hover:scale-[1.02]">
+            <div className="relative inline-block p-4 bg-gray-900/30 rounded-lg border-2 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-[box-shadow,transform] duration-300 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] hover:scale-[1.02]">
                 <Image
                     className='mx-auto rounded-md transition-transform duration-300'
                     src={imageProperties.src}

@@ -150,6 +150,7 @@ export default function PyodideSandbox({ initialCode }: PyodideSandboxProps): Re
         <textarea
           value={code}
           onChange={e => setCode(e.target.value)}
+          aria-label="Python code editor"
           spellCheck={false}
           className="flex-1 w-full bg-[#050d05] text-green-200 code-font text-[13px] leading-relaxed p-4 outline-none resize-none"
           style={{ minHeight: 'clamp(260px, 50vw, 430px)' }}

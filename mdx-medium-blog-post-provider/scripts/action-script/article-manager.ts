@@ -76,6 +76,11 @@ async function articleActionHandler() {
 
                 console.log(`Fetching article: ${articleName}`);
                 const article = await fetchArticle(articleName);
+
+                if (!article) {
+                    throw new Error(`Article not found: ${articleName}`);
+                }
+
                 console.log('Article fetched:', article);
                 break;
 

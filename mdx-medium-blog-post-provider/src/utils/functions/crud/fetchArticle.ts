@@ -1,19 +1,24 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
+import type { ArticleRecordType } from "@/utils/types";
 
-// Fetch an article from Supabase
-// Utilize a parameterized URL to pass in values for the GET request
-export default async function fetchArticle(articleName: string) {
-  console.log('Fetching article with slug:', articleName);
-  
+// Fetch a single article from Supabase by slug
+// Returns null when no article matches; throws only when the query itself fails
+export default async function fetchArticle(articleName: string): Promise<ArticleRecordType | null> {
+  const slug = articleName.trim();
+
+  if (slug.length === 0) {
+    return null;
+  }
+
   const { data, error } = await getSupabaseClient()
     .from('Article')
     .select('*')
-    .eq('slug', articleName.trim())
-    .single(); // A single record should suffice, if the slug is valid
+    .eq('slug', slug)
+    .maybeSingle(); // Zero rows resolves to null instead of an error
 
-  // Add more detailed logging
   if (error) {
-    console.log('Error details:', {
+    console.error('Error fetching article:', {
+      slug,
       code: error.code,
       message: error.message,
       details: error.details,
@@ -21,6 +26,6 @@ export default async function fetchArticle(articleName: string) {
     });
     throw new Error("Could not fetch requested Article");
   }
-  
-  return data;
+
+  return (data as ArticleRecordType | null) ?? null;
 }

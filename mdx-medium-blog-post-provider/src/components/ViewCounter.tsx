@@ -11,7 +11,12 @@ export default function ViewCounter({ slug }: { slug: string }): React.JSX.Eleme
 
     useEffect(() => {
         fetch(`/api/views/${encodeURIComponent(slug)}`, { method: "POST" })
-            .then((res) => res.json())
+            .then((res) => {
+                if (!res.ok) {
+                    throw new Error(`View count request failed (${res.status})`);
+                }
+                return res.json();
+            })
             .then((data: { count?: number }) => {
                 if (typeof data.count === "number") {
                     setCount(data.count);

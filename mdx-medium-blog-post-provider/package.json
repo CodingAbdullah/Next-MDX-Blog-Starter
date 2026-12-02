@@ -1,6 +1,6 @@
 {
   "name": "create-next-mdx-blog-app",
-  "version": "2.2.9",
+  "version": "2.2.10",
   "description": "A production-ready technical blog starter kit built with Next.js, MDX, Supabase, and TypeScript.",
   "author": {
     "name": "Abdullah Muhammad",
@@ -10,7 +10,7 @@
     "bin/"
   ],
   "bin": {
-    "create-next-mdx-blog-app": "./bin/create.js"
+    "create-next-mdx-blog-app": "bin/create.js"
   },
   "engines": {
     "node": ">=18.17.0"

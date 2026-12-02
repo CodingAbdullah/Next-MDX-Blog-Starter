@@ -37,6 +37,14 @@ export default async function GitHubGist({ id, figCaptionText }: GitHubGistType)
       next: { revalidate: 3600 },
     });
 
+    if (!rawResponse.ok) {
+      return (
+        <div className="text-red-400 bg-red-950/30 border border-red-500/30 p-4 rounded-lg font-mono text-sm">
+          Could not load GitHub Gist content ({rawResponse.status})
+        </div>
+      );
+    }
+
     const content = await rawResponse.text();
     const language: string | null = firstFile.language;
     const prismLanguage = language

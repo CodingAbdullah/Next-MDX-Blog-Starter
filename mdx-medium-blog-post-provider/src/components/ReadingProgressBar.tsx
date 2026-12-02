@@ -22,7 +22,7 @@ export default function ReadingProgressBar(): React.JSX.Element {
 
   return (
     <div
-      className="fixed top-0 left-0 z-50 h-1 bg-green-500 transition-all duration-75 ease-out"
+      className="fixed top-0 left-0 z-50 h-1 bg-green-500 transition-[width] duration-75 ease-out"
       style={{ width: `${progress}%` }}
       role="progressbar"
       aria-valuenow={Math.round(progress)}

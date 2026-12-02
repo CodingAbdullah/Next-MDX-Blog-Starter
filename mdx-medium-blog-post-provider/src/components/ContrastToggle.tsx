@@ -52,7 +52,7 @@ export default function ContrastToggle(): React.JSX.Element {
         <button
             type="button"
             onClick={() => setHighContrast(!isHighContrast)}
-            className="fixed top-4 right-16 z-50 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm hover:border-green-500/50 hover:text-green-700 dark:hover:text-green-400 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:text-background transition-all duration-200"
+            className="fixed top-4 right-16 z-50 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm hover:border-green-500/50 hover:text-green-700 dark:hover:text-green-400 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:text-background transition-colors duration-200"
             aria-label="High contrast mode"
             aria-pressed={isHighContrast}
             title={isHighContrast ? 'Turn off high contrast' : 'Turn on high contrast'}
