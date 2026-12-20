@@ -401,7 +401,7 @@ DELETE FROM admin_users WHERE user_id = (SELECT id FROM auth.users WHERE email =
 ### 4. Make it yours
 
 - `src/utils/constants/ArticleAuthorInfoList.ts` — your name, bio and avatar (used for the starter articles and the "New article" template in `/admin`)
-- `src/utils/functions/authors/fetchAllAuthors.ts` — set `FEATURED_AUTHOR_NAME` to `null` so `/authors` lists every author in your database (the demo scopes it to one author)
+- `src/utils/constants/FeaturedAuthorConstants.ts` — set `FEATURED_AUTHOR_NAME` to `null` so every public listing (`/articles`, `/authors`, `/tags`, related articles, RSS feed, sitemap) shows all authors in your database (the demo scopes them to one author)
 - `scripts/sql/DDL/createSearchArticlesFunction.sql` — the example search only returns articles by `'Abdullah Muhammad.'`; remove (or change) the `a."articleAuthorName" = ...` line and re-run the script so search covers your own articles
 
 ### 5. Optional services

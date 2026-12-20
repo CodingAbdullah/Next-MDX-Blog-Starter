@@ -1,4 +1,5 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
+import { FEATURED_AUTHOR_NAME } from "../../constants/FeaturedAuthorConstants";
 import slugifyAuthorName from "./slugifyAuthorName";
 
 // A blog author with their published article count
@@ -13,9 +14,6 @@ export interface AuthorProfile {
     articleCount: number;
 }
 
-// Starter-kit only: scoped to the seed author so the demo renders with sample data.
-// Set to null once real articles are inserted so every author appears on /authors.
-const FEATURED_AUTHOR_NAME: string | null = "Abdullah Muhammad.";
 
 // PostgREST / Postgres codes meaning "the authors table does not exist yet"
 const MISSING_TABLE_CODES = new Set<string>(["PGRST205", "42P01", "PGRST200"]);

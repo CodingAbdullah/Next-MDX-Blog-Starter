@@ -1,4 +1,5 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
+import { FEATURED_AUTHOR_NAME } from "../../constants/FeaturedAuthorConstants";
 import slugifyTag from "../tags/slugifyTag";
 
 // Article summary returned to the tag archive page
@@ -15,13 +16,17 @@ export interface TagArticleSummary {
 
 // Fetch all articles carrying a given tag, newest first
 // Matches by slugified tag so casing/spacing variants ("DevOps" vs "devops") still resolve
-// Scoped to articles authored by "Abdullah Muhammad." only
+// Scoped to FEATURED_AUTHOR_NAME (the starter-kit demo author) when set
 export default async function fetchArticlesByTag(tagSlug: string): Promise<TagArticleSummary[]> {
-    const { data, error } = await getSupabaseClient()
+    let query = getSupabaseClient()
         .from("Article")
-        .select("slug, title, description, cover_image_url, tags, date, reading_time")
-        .eq("articleAuthorName", "Abdullah Muhammad.")
-        .order("date", { ascending: false });
+        .select("slug, title, description, cover_image_url, tags, date, reading_time");
+
+    if (FEATURED_AUTHOR_NAME) {
+        query = query.eq("articleAuthorName", FEATURED_AUTHOR_NAME);
+    }
+
+    const { data, error } = await query.order("date", { ascending: false });
 
     if (error) {
         throw new Error("Could not fetch articles for tag");

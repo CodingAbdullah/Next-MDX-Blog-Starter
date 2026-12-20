@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { fetchAllArticles, fetchAllAuthors, fetchAllTags } from '@/utils/functions';
-import { SITE_URL } from '@/utils/constants';
+import { FEATURED_AUTHOR_NAME, SITE_URL } from '@/utils/constants';
 
 const BASE_URL = SITE_URL;
 
@@ -103,6 +103,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((article): article is typeof article & { slug: string } =>
           typeof article.slug === 'string' && article.slug.length > 0
         )
+        // Same demo scope as every other public listing
+        .filter((article) => !FEATURED_AUTHOR_NAME || article.articleAuthorName === FEATURED_AUTHOR_NAME)
         .map((article) => ({
           url: `${BASE_URL}/dynamic/${encodeURIComponent(article.slug)}`,
           lastModified: toLastModified(article.updated_at ?? article.date),

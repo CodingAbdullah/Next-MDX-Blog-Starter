@@ -24,3 +24,4 @@ export {
     CONTRAST_NORMAL,
 } from "./ContrastConstants";
 export { SITE_URL, SITE_NAME } from "./SiteConstants";
+export { FEATURED_AUTHOR_NAME } from "./FeaturedAuthorConstants";

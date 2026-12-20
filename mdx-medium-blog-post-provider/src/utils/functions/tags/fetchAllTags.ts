@@ -1,4 +1,5 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
+import { FEATURED_AUTHOR_NAME } from "../../constants/FeaturedAuthorConstants";
 import slugifyTag from "./slugifyTag";
 
 // A distinct tag derived from the Supabase Article table
@@ -10,12 +11,17 @@ export interface TagSummary {
 
 // Fetch every distinct tag found across all Article rows
 // Deduplicates by slug (case-insensitive) and counts each article once per tag
-// Scoped to articles authored by "Abdullah Muhammad." only
+// Scoped to FEATURED_AUTHOR_NAME (the starter-kit demo author) when set
 export default async function fetchAllTags(): Promise<TagSummary[]> {
-    const { data, error } = await getSupabaseClient()
+    let query = getSupabaseClient()
         .from("Article")
-        .select("tags")
-        .eq("articleAuthorName", "Abdullah Muhammad.");
+        .select("tags");
+
+    if (FEATURED_AUTHOR_NAME) {
+        query = query.eq("articleAuthorName", FEATURED_AUTHOR_NAME);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
         throw new Error("Could not fetch tags");

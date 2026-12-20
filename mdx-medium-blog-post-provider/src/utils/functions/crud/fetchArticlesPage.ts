@@ -1,4 +1,5 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
+import { FEATURED_AUTHOR_NAME } from "../../constants/FeaturedAuthorConstants";
 
 export const ARTICLES_PAGE_SIZE = 9;
 
@@ -29,9 +30,15 @@ export default async function fetchArticlesPage(page: number, pageSize: number =
     const safePageSize = Math.min(Math.max(Math.trunc(pageSize), 1), 50);
     const from = (safePage - 1) * safePageSize;
 
-    const { data, error, count } = await getSupabaseClient()
+    let query = getSupabaseClient()
         .from("Article")
-        .select("slug, title, description, cover_image_url, tags, date, reading_time, articleAuthorName", { count: "exact" })
+        .select("slug, title, description, cover_image_url, tags, date, reading_time, articleAuthorName", { count: "exact" });
+
+    if (FEATURED_AUTHOR_NAME) {
+        query = query.eq("articleAuthorName", FEATURED_AUTHOR_NAME);
+    }
+
+    const { data, error, count } = await query
         .order("date", { ascending: false })
         .order("slug", { ascending: true })
         .range(from, from + safePageSize - 1);
