@@ -1,5 +1,5 @@
-export const GITHUB_USERNAME = process.env.GITHUB_USERNAME ?? "CodingAbdullah";
-export const GIST_BASE_URL = process.env.GIST_BASE_URL ?? "https://mdxgists.net";
+export const GITHUB_USERNAME = process.env.GITHUB_USERNAME?.trim() || "CodingAbdullah";
+export const GIST_BASE_URL = process.env.GIST_BASE_URL?.trim() || "https://mdxgists.net";
 
 export const GITHUB_GIST_LANGUAGE_MAP: Record<string, string> = {
   'Assembly': 'asm',

@@ -43,7 +43,7 @@ Scaffold the blog into an empty directory:
 npx create-next-mdx-blog-app .
 ```
 
-The installer ([`create-next-mdx-blog-app`](https://www.npmjs.com/package/create-next-mdx-blog-app/), v2.2.10, MIT) clones the app, installs dependencies, and prints the environment setup steps.
+The installer ([`create-next-mdx-blog-app`](https://www.npmjs.com/package/create-next-mdx-blog-app/), v3.0.0, MIT) clones the app, installs dependencies, and prints the environment setup steps.
 
 ### Option 2 — Manual clone
 
@@ -347,6 +347,78 @@ npx tsx article-manager.ts fetchAll
 ```
 
 The **article slug** is the name of the markdown file in `src/markdown/` minus the `.mdx` extension. The `update` command's second argument follows the same convention.
+
+## 🛠️ Publishing Workflow, Admin & Accounts
+
+Accounts, the admin dashboard and the publishing workflow run on **your own Supabase project**.
+The demo project built into the starter is read-only for you: you can browse its articles, but you
+can never become an admin there. Create a free project at [supabase.com](https://supabase.com),
+put its URL and anon key in `.env` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`), then:
+
+### 1. Run the SQL migrations (Supabase SQL editor, in this order)
+
+First create the base table with `scripts/sql/DDL/createTable.sql` (plus `createViewCountsTable.sql`,
+`createIncrementViewCountFunction.sql` and `createSearchArticlesFunction.sql` for view counts and search), then:
+
+1. `scripts/sql/DDL/createUpdatedAtTrigger.sql` — `updated_at` column (last-edited dates, sitemap `lastModified`)
+2. `scripts/sql/DDL/createAdminAndPublishingWorkflow.sql` — `admin_users`, `is_admin()`, `published` / `publish_at` (and `github_gists` if missing) columns, and the RLS policy that hides drafts and scheduled posts
+3. `scripts/sql/DDL/createAuthorsTable.sql` — multi-author profiles (auto-linked from the exact `author` name, so "Jane Doe" and "Jane Doe." are separate authors)
+4. `scripts/sql/DDL/createSeriesTable.sql` — article series (`series` / `seriesOrder` frontmatter)
+5. `scripts/sql/DDL/createReactionsTable.sql` — emoji reactions
+6. `scripts/sql/DDL/createArticleVersionsTable.sql` — automatic version history
+7. `scripts/sql/DDL/createBookmarksTable.sql` — reading lists synced to signed-in accounts
+
+Every script is idempotent, so it is safe to run again.
+
+### 2. Allow Supabase to redirect back to your site
+
+In the Supabase dashboard go to **Authentication → URL Configuration** and add
+`http://localhost:3000/auth/confirm` (local) and `https://your-domain.com/auth/confirm` (production)
+to **Redirect URLs**. Set `NEXT_PUBLIC_SITE_URL` to the same origin. Without this, sign-up confirmation links fail.
+
+### 3. Make yourself the admin
+
+Nobody is an admin by default, and there is deliberately no way to become one from the website:
+admin rights can only be granted from the Supabase SQL editor (the project owner's dashboard).
+
+1. Sign up at `/login` and confirm your email.
+2. In the SQL editor run, with your own email:
+
+   ```sql
+   INSERT INTO admin_users (user_id) SELECT id FROM auth.users WHERE email = 'you@example.com';
+   ```
+
+3. Open `/admin` (no need to sign out and in again).
+
+Add more admins (co-authors, editors) the same way. To remove one:
+
+```sql
+DELETE FROM admin_users WHERE user_id = (SELECT id FROM auth.users WHERE email = 'them@example.com');
+```
+
+`/admin` lets admins write MDX with a live preview, use the AI writing assistant (needs `ANTHROPIC_API_KEY`), save drafts, schedule posts, preview unpublished articles (Draft Mode) and restore earlier versions. Signed-in readers who are not admins only get a synced reading list.
+
+### 4. Make it yours
+
+- `src/utils/constants/ArticleAuthorInfoList.ts` — your name, bio and avatar (used for the starter articles and the "New article" template in `/admin`)
+- `src/utils/functions/authors/fetchAllAuthors.ts` — set `FEATURED_AUTHOR_NAME` to `null` so `/authors` lists every author in your database (the demo scopes it to one author)
+- `scripts/sql/DDL/createSearchArticlesFunction.sql` — the example search only returns articles by `'Abdullah Muhammad.'`; remove (or change) the `a."articleAuthorName" = ...` line and re-run the script so search covers your own articles
+
+### 5. Optional services
+
+| Feature | Environment variables |
+| --- | --- |
+| Giscus comments | `NEXT_PUBLIC_GISCUS_REPO`, `NEXT_PUBLIC_GISCUS_REPO_ID`, `NEXT_PUBLIC_GISCUS_CATEGORY`, `NEXT_PUBLIC_GISCUS_CATEGORY_ID` |
+| Scheduled publishing | `CRON_SECRET` (Vercel Cron, see `vercel.json`) or `REVALIDATE_SECRET` (webhooks) |
+
+### 6. Bulk import
+
+```bash
+npm run import:articles -- ./my-posts --dry-run          # validate and print the plan
+npm run import:articles -- ./my-posts --update-existing  # write
+```
+
+Slugs come from the frontmatter `slug`, otherwise from the title. `npm run articles -- insert my-file --slug-from-title` does the same for a single file.
 
 ## 📜 Project Scripts
 

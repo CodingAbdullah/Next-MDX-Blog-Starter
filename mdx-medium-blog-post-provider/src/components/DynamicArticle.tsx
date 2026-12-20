@@ -8,7 +8,14 @@ import BackToTopButton from "@/components/BackToTopButton";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import RelatedArticles from "@/components/RelatedArticles";
 import ArticleJsonLd from "@/components/ArticleJsonLd";
-import { incrementViewCount } from "@/utils/functions";
+import ArticleSeriesNav from "@/components/ArticleSeriesNav";
+import ArticleReactions from "@/components/ArticleReactions";
+import BookmarkButton from "@/components/BookmarkButton";
+import GiscusComments from "@/components/GiscusComments";
+import TableOfContents from "@/components/TableOfContents";
+import PreviewBanner from "@/components/PreviewBanner";
+import MdxHotReload from "@/components/MdxHotReload";
+import { calculateReadingTime, extractHeadings, incrementViewCount, slugifyAuthorName } from "@/utils/functions";
 import type { ArticleAuthorInfoType, ArticleHeaderInfoType, ArticleRecordType } from "@/utils/types";
 
 // Format the stored publish date for display; DATE columns are calendar dates, so render in UTC to avoid off-by-one days
@@ -22,11 +29,19 @@ function formatPublishDate(value: string): string {
   return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
+interface DynamicArticleProps {
+  article: ArticleRecordType;
+  // Opened by an admin through Draft Mode: show the preview banner and skip view counting
+  isPreview?: boolean;
+}
+
 // Custom Dynamic Article component renders an article stored in a Supabase database
 // The page resolves the article (and 404s when missing) before rendering this component
-export default async function DynamicArticle({ article } : { article: ArticleRecordType }): Promise<React.JSX.Element> {
-  const viewCount = await incrementViewCount(article.slug);
+export default async function DynamicArticle({ article, isPreview = false }: DynamicArticleProps): Promise<React.JSX.Element> {
+  const viewCount = isPreview ? undefined : await incrementViewCount(article.slug);
   const tags = article.tags ?? [];
+  const articlePath = `/dynamic/${encodeURIComponent(article.slug)}`;
+  const headings = extractHeadings(article.content);
 
   const authorInformation: ArticleAuthorInfoType = {
     authorName: article.articleAuthorName,
@@ -41,13 +56,16 @@ export default async function DynamicArticle({ article } : { article: ArticleRec
     articleAuthorInfo: authorInformation,
     articleCoverImageURL: { coverImageURL: article.cover_image_url },
     articlePublishDate: formatPublishDate(article.date),
-    articleReadingTime: article.reading_time,
+    // Always derived from the current MDX so it can never drift from the content
+    articleReadingTime: calculateReadingTime(article.content),
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      {isPreview && <PreviewBanner article={article} />}
+      {process.env.NODE_ENV === "development" && <MdxHotReload slug={article.slug} />}
       <ArticleJsonLd
-        path={`/dynamic/${encodeURIComponent(article.slug)}`}
+        path={articlePath}
         title={article.title}
         description={article.description}
         coverImageURL={article.cover_image_url}
@@ -62,14 +80,29 @@ export default async function DynamicArticle({ article } : { article: ArticleRec
       <BackToTopButton />
       <main className="flex-grow px-4 py-8">
         <div className="max-w-4xl mx-auto">
-          <ArticleHeader articleHeaderInformation={headerInformation} viewCount={viewCount} />
-          <ArticleSummarizer slug={article.slug} />
-          <div className="glass-card p-8 mb-8">
-            <MDXRemoteArticle content={article.content} />
+          <ArticleHeader
+            articleHeaderInformation={headerInformation}
+            viewCount={viewCount}
+            authorProfileHref={`/authors/${slugifyAuthorName(article.articleAuthorName)}`}
+            actionsSlot={<BookmarkButton slug={article.slug} title={article.title} path={articlePath} />}
+          />
+          {article.series_id && <ArticleSeriesNav seriesId={article.series_id} currentSlug={article.slug} />}
+          <div className="print:hidden">
+            <ArticleSummarizer slug={article.slug} />
           </div>
+          <TableOfContents headings={headings} />
+          <article className="glass-card p-8 mb-8 article-body">
+            <MDXRemoteArticle content={article.content} />
+          </article>
+          <ArticleReactions slug={article.slug} />
           <ArticleAuthorBio authorInformation={authorInformation} />
-          <RelatedArticles slug={article.slug} tags={tags} />
-          <NewsletterSignup />
+          <div className="print:hidden">
+            <RelatedArticles slug={article.slug} tags={tags} />
+          </div>
+          <GiscusComments term={article.slug} />
+          <div className="print:hidden">
+            <NewsletterSignup />
+          </div>
         </div>
       </main>
     </div>

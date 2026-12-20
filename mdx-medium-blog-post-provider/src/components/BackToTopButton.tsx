@@ -27,7 +27,7 @@ export default function BackToTopButton(): React.JSX.Element | null {
     <button
       type="button"
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-green-500 text-black shadow-lg hover:bg-green-400 transition-colors duration-200"
+      className="print:hidden fixed bottom-6 right-6 z-50 p-3 rounded-full bg-green-500 text-black shadow-lg hover:bg-green-400 transition-colors duration-200"
       aria-label="Back to top"
     >
       <ArrowUp size={20} strokeWidth={2.5} />

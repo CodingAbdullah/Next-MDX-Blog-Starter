@@ -47,6 +47,28 @@ const publishedAtSchema = z
             .refine(isRealCalendarDate, "publishedAt must be a valid calendar date.")
     );
 
+// Accepts a YAML timestamp (parsed to Date by gray-matter) or any ISO 8601 date-time string;
+// normalised to a full UTC ISO string for the TIMESTAMPTZ column
+const publishAtSchema = z
+    .union([z.date(), z.string().trim().min(1)], { error: fieldError("publishAt", "an ISO 8601 date-time") })
+    .transform((value: Date | string, context): string => {
+        const parsed = value instanceof Date ? value : new Date(value);
+
+        if (Number.isNaN(parsed.getTime()) || (typeof value === "string" && !/^\d{4}-\d{2}-\d{2}/.test(value))) {
+            context.addIssue({ code: "custom", message: "publishAt must be an ISO 8601 date-time, e.g. 2026-12-24T09:00:00Z." });
+            return z.NEVER;
+        }
+
+        return parsed.toISOString();
+    });
+
+// Series slugs: lowercase letters, digits and hyphens (matches ensure_series() in createSeriesTable.sql)
+export const seriesSlugSchema = z
+    .string({ error: fieldError("series", "a series slug") })
+    .trim()
+    .regex(/^[a-z0-9][a-z0-9-]*$/, "series must be a lowercase slug such as \"react-deep-dive\".")
+    .max(200, "series must be at most 200 characters.");
+
 const imageUrlSchema = (field: string) =>
     z
         .url({ protocol: /^https$/, error: fieldError(field, "a valid https URL") })
@@ -98,7 +120,19 @@ export const articleFrontmatterSchema = z.strictObject({
         .regex(/^\d+ min read$/, 'readingTime must look like "5 min read".')
         .optional(),
     githubGists: z.array(z.string().trim().min(1, "githubGists entries cannot be empty.")).default([]),
-});
+    // Overrides the slug otherwise derived from the filename (CLI) or the title (bulk import, --slug-from-title)
+    slug: articleSlugSchema.optional(),
+    // Draft / Published toggle — omitted means "leave the database default" (published)
+    published: z.boolean({ error: fieldError("published", "true or false") }).optional(),
+    // Scheduled publishing — the article stays hidden until this moment (ISO 8601, e.g. 2026-12-24T09:00:00Z)
+    publishAt: publishAtSchema.optional(),
+    // Article series membership (series slug + 1-based position)
+    series: seriesSlugSchema.optional(),
+    seriesOrder: z.number({ error: fieldError("seriesOrder", "a positive whole number") }).int().positive().max(1000).optional(),
+}).refine(
+    (frontmatter): boolean => (frontmatter.series === undefined) === (frontmatter.seriesOrder === undefined),
+    { message: "series and seriesOrder must be provided together.", path: ["seriesOrder"] }
+);
 
 // Raw frontmatter shape as authored (before defaults/transforms)
 export type ArticleFrontmatterInput = z.input<typeof articleFrontmatterSchema>;

@@ -1,21 +1,26 @@
 import getSupabaseClient from "../supabase_client/SupabaseClient";
 import loadArticleFile from "../validation/loadArticleFile";
+import buildArticleRow from "./buildArticleRow";
 
 // Update an existing article in Supabase from src/markdown/<mdxFileName>.mdx
 // The file's frontmatter is validated against articleFrontmatterSchema before any write,
 // then both the content and the frontmatter-derived metadata are synced to the row.
-export default async function updateArticle(articleSlug: string, mdxFileName: string): Promise<null> {
-    const { metadata, rawContent } = loadArticleFile(mdxFileName.trim());
+export default async function updateArticle(articleSlug: string, mdxFileName: string): Promise<void> {
+    const parsed = loadArticleFile(mdxFileName.trim());
+    const client = getSupabaseClient();
+    const row = await buildArticleRow(client, parsed);
 
-    const { data, error } = await getSupabaseClient()
+    const { data, error } = await client
         .from("Article")
-        .update({ ...metadata, content: rawContent })
-        .eq("slug", articleSlug.trim());
+        .update(row)
+        .eq("slug", articleSlug.trim())
+        .select("slug");
 
-    // Conditionally return to the client, the result
     if (error) {
-        throw new Error("Could not update article");
+        throw new Error(`Could not update article "${articleSlug}": ${error.message}`);
     }
 
-    return data;
+    if (!data || data.length === 0) {
+        throw new Error(`No article found with slug "${articleSlug}" (drafts can only be edited from /admin).`);
+    }
 }

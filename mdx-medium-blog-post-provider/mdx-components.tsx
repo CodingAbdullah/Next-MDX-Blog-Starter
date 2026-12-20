@@ -5,6 +5,32 @@ import { cn } from '@/lib/utils';
 import CodeBlock from '@/components/customMDXComponents/CodeBlock';
 import GitHubGist from '@/components/customMDXComponents/GitHubGist';
 import MDXImage from '@/components/customMDXComponents/MDXImage';
+import { Children, isValidElement, type ReactNode } from 'react';
+import { slug as githubSlug } from 'github-slugger';
+
+// Plain text of a heading's children (for anchor ids on statically compiled MDX)
+function nodeText(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return nodeText(node.props.children);
+  }
+  if (Array.isArray(node)) {
+    return Children.toArray(node).map(nodeText).join('');
+  }
+  return '';
+}
+
+// Dynamic MDX receives ids from rehype-slug; static MDX (compiled by mdx-rs, which runs no
+// rehype plugins) falls back to the same github-slugger algorithm so TOC links resolve.
+function headingId(id: string | undefined, children: ReactNode): string | undefined {
+  if (id) {
+    return id;
+  }
+  const generated = githubSlug(nodeText(children).trim());
+  return generated.length > 0 ? generated : undefined;
+}
 // Custom MDX components for writing Medium article style blog posts
 // Optimize Links and Images using Image and Link built-in components replacing img, a tags
 // Code blocks, a, b, u, i, img, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, custom component for handling GitHub Gists
@@ -32,26 +58,27 @@ slug: "/seo-in-mdx"
 ---
 */
 
-// MDX Components mapper for both built-in and custom components
-export function useMDXComponents(components: MDXComponents): MDXComponents {
+// MDX Components mapper for both built-in and custom components.
+// A plain function so server code (e.g. compileMDX in admin actions) can call it outside React.
+export function getMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children, ...props }) => (
-      <h1 {...props} className={cn("text-3xl font-bold text-green-300 matrix-glow mt-8 mb-4", props.className)}>
+      <h1 {...props} id={headingId(props.id, children)} className={cn("scroll-mt-24 text-3xl font-bold text-green-300 matrix-glow mt-8 mb-4", props.className)}>
       {children}
       </h1>
     ),
     h2: ({ children, ...props }) => (
-      <h2 {...props} className={cn("text-2xl font-bold text-green-300 matrix-glow mt-8 mb-4 border-b border-green-500/20 pb-2", props.className)}>
+      <h2 {...props} id={headingId(props.id, children)} className={cn("scroll-mt-24 text-2xl font-bold text-green-300 matrix-glow mt-8 mb-4 border-b border-green-500/20 pb-2", props.className)}>
         {children}
       </h2>
     ),
     h3: ({ children, ...props }) => (
-      <h3 {...props} className={cn("text-xl font-bold text-green-300  matrix-glow mt-6 mb-3", props.className)}>
+      <h3 {...props} id={headingId(props.id, children)} className={cn("scroll-mt-24 text-xl font-bold text-green-300  matrix-glow mt-6 mb-3", props.className)}>
         {children}
       </h3>
     ),
     h4: ({ children, ...props }) => (
-      <h4 {...props} className={cn("text-lg font-bold text-green-300 matrix-glow mt-6 mb-2", props.className)}>
+      <h4 {...props} id={headingId(props.id, children)} className={cn("scroll-mt-24 text-lg font-bold text-green-300 matrix-glow mt-6 mb-2", props.className)}>
         {children}
       </h4>
     ),
@@ -206,3 +233,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     MDXImage
   }
 };
+
+// Entry point required by @next/mdx for static .mdx pages
+export function useMDXComponents(components: MDXComponents): MDXComponents {
+  return getMDXComponents(components);
+}

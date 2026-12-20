@@ -5,9 +5,9 @@ import ArticleContent from "@/markdown/ArticleContent.mdx";
 // Article Header information will be hardcoded and stored locally, the following is simply an example
 const StaticArticle = (): React.JSX.Element => {
   return (
-    <div className="glass-card p-8 mb-8">
+    <article className="glass-card p-8 mb-8 article-body">
       <ArticleContent />
-    </div>
+    </article>
   );
 };
 

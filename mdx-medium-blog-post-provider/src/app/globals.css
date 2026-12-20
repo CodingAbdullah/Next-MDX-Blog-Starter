@@ -445,3 +445,80 @@
   outline: 3px solid var(--hc-text);
   outline-offset: 2px;
 }
+
+/* ── PRINT / PDF EXPORT ──
+   Clean, ink-friendly article output for "Print" and "Save as PDF".
+   Interactive chrome is removed with Tailwind's print:hidden utility in each component. */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  body {
+    background-image: none !important;
+  }
+
+  /* Flatten translucent cards and neon text into plain black-on-white */
+  .glass-card,
+  .glass-card:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+    padding: 0 !important;
+  }
+
+  .matrix-glow {
+    text-shadow: none !important;
+  }
+
+  main *,
+  main *::before,
+  main *::after {
+    color: #000000 !important;
+    text-shadow: none !important;
+  }
+
+  /* Show where external links point */
+  .article-body a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  /* Keep blocks intact across page breaks */
+  pre,
+  blockquote,
+  table,
+  figure,
+  img {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  pre,
+  code {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+    border: 1px solid #cccccc !important;
+    background: #f6f6f6 !important;
+  }
+
+  img {
+    max-width: 100% !important;
+  }
+}

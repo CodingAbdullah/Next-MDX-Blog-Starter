@@ -1,3 +1,5 @@
+export { default as buildArticleRow } from "./buildArticleRow";
+export type { ArticleRowPayload } from "./buildArticleRow";
 export { default as deleteArticle } from "./deleteArticle";
 export { default as fetchAllArticles } from "./fetchAllArticles";
 export { default as fetchArticle } from "./fetchArticle";
@@ -7,7 +9,12 @@ export { default as fetchArticlesByAuthor } from "./fetchArticlesByAuthor";
 export type { AuthorArticleSummary } from "./fetchArticlesByAuthor";
 export { default as fetchArticlesByTag } from "./fetchArticlesByTag";
 export type { TagArticleSummary } from "./fetchArticlesByTag";
+export { default as fetchArticlesPage, ARTICLES_PAGE_SIZE } from "./fetchArticlesPage";
+export type { ArticleListItem, ArticlesPage } from "./fetchArticlesPage";
+export { default as fetchArticleSeries } from "./fetchArticleSeries";
+export type { ArticleSeries, SeriesPart } from "./fetchArticleSeries";
 export { default as fetchRelatedArticles } from "./fetchRelatedArticles";
 export type { RelatedArticleSummary } from "./fetchRelatedArticles";
 export { default as insertArticle } from "./insertArticle";
+export type { InsertArticleOptions } from "./insertArticle";
 export { default as updateArticle } from "./updateArticle";

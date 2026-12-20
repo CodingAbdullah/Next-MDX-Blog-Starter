@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bot, Code2, FileText, Globe, Search, Tags, Users } from "lucide-react";
+import { BookMarked, Bot, Code2, FileText, Globe, LayoutDashboard, Library, Search, Tags, Users } from "lucide-react";
 import type { Metadata } from 'next';
 import NewsletterSignup from "@/components/NewsletterSignup";
 
@@ -57,6 +57,24 @@ const NAV_CARDS = [
     icon: Search,
     label: 'Search',
     description: 'Full-text search across every article by title, content, and tags.',
+  },
+  {
+    href: '/articles',
+    icon: Library,
+    label: 'All Articles',
+    description: 'Every published article, newest first, with pagination.',
+  },
+  {
+    href: '/reading-list',
+    icon: BookMarked,
+    label: 'Reading List',
+    description: 'Articles you saved for later — synced to your account when signed in.',
+  },
+  {
+    href: '/admin',
+    icon: LayoutDashboard,
+    label: 'Admin Dashboard',
+    description: 'Write, preview, schedule and roll back articles in the browser (admins only).',
   },
 ];
 

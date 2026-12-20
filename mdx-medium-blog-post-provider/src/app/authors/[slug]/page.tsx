@@ -64,7 +64,7 @@ export default async function AuthorProfilePage({ params }: { params: Promise<{ 
         notFound();
     }
 
-    const articles: AuthorArticleSummary[] = await fetchArticlesByAuthor(author.name);
+    const articles: AuthorArticleSummary[] = await fetchArticlesByAuthor(author.name, author.id);
 
     return (
         <div className="min-h-screen flex flex-col bg-background">
@@ -95,6 +95,16 @@ export default async function AuthorProfilePage({ params }: { params: Promise<{ 
                                         ? "1 published article"
                                         : `${articles.length} published articles`}
                                 </p>
+                                {author.websiteURL && /^https?:\/\//.test(author.websiteURL) && (
+                                    <a
+                                        href={author.websiteURL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-2 inline-block text-xs sm:text-sm text-green-700 dark:text-green-300 underline hover:no-underline"
+                                    >
+                                        Website
+                                    </a>
+                                )}
                             </div>
                         </div>
                     </section>

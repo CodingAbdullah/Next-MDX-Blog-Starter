@@ -3,7 +3,8 @@ import DynamicArticle from "@/components/DynamicArticle";
 import { SITE_NAME, SITE_URL } from "@/utils/constants";
 import type { Metadata } from 'next';
 import { notFound } from "next/navigation";
-import getArticle from "./getArticle";
+import applyLocalArticleOverride from "@/utils/functions/dev/localArticleOverride";
+import { getArticleLookup } from "./getArticle";
 
 interface DynamicBlogPostPageProps {
   params: Promise<{ dynamic_blog_post: string }>;
@@ -19,10 +20,11 @@ function toIsoDate(value: string | undefined): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
-// Generate metadata from the article itself so titles, descriptions and previews match the page and its JSON-LD
+// Generate metadata from the article itself so titles, descriptions and previews match the page and its JSON-LD.
+// The social image comes from the sibling opengraph-image.tsx (title + cover, generated per post).
 export async function generateMetadata({ params }: DynamicBlogPostPageProps): Promise<Metadata> {
   const articleSlug = (await params).dynamic_blog_post;
-  const article = await getArticle(articleSlug);
+  const { article, isPreview } = await getArticleLookup(articleSlug);
 
   // The page calls notFound() for missing articles; app/not-found.tsx supplies the 404 title and noindex
   if (!article) {
@@ -32,7 +34,6 @@ export async function generateMetadata({ params }: DynamicBlogPostPageProps): Pr
   const title = `${article.title} | ${SITE_NAME}`;
   const url = `${SITE_URL}/dynamic/${encodeURIComponent(article.slug)}`;
   const tags = (article.tags ?? []).filter((tag) => tag.trim().length > 0);
-  const images = article.cover_image_url ? [{ url: article.cover_image_url, alt: article.title }] : undefined;
 
   return {
     title,
@@ -40,6 +41,8 @@ export async function generateMetadata({ params }: DynamicBlogPostPageProps): Pr
     keywords: tags,
     authors: [{ name: article.articleAuthorName }],
     alternates: { canonical: url },
+    // Never let a preview of an unpublished article be indexed
+    robots: isPreview ? { index: false, follow: false } : undefined,
     openGraph: {
       title,
       description: article.description,
@@ -50,13 +53,11 @@ export async function generateMetadata({ params }: DynamicBlogPostPageProps): Pr
       modifiedTime: toIsoDate(article.updated_at),
       authors: [article.articleAuthorName],
       tags,
-      images,
     },
     twitter: {
-      card: images ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title,
       description: article.description,
-      images: images?.map((image) => image.url),
     },
   };
 }
@@ -67,9 +68,16 @@ export const dynamic = 'force-dynamic';
 // Dynamic article page: loads the article (shared, cached lookup with generateMetadata) and 404s when it does not exist
 export default async function DynamicBlogPostPage({ params }: DynamicBlogPostPageProps): Promise<React.JSX.Element> {
   const articleSlug = (await params).dynamic_blog_post;
-  const article = await getArticle(articleSlug);
+  const { article: storedArticle, isPreview } = await getArticleLookup(articleSlug);
 
-  if (!article || article.content.trim().length === 0) {
+  if (!storedArticle) {
+    notFound();
+  }
+
+  // Development: render the local src/markdown/<slug>.mdx when present (hot reload)
+  const article = await applyLocalArticleOverride(storedArticle);
+
+  if (article.content.trim().length === 0) {
     notFound();
   }
 
@@ -77,7 +85,7 @@ export default async function DynamicBlogPostPage({ params }: DynamicBlogPostPag
     <div className="min-h-screen flex flex-col bg-background">
       <main id="main-content" className="flex-grow px-4 py-8">
         <div className="max-w-4xl mx-auto">
-          <DynamicArticle article={article} />
+          <DynamicArticle article={article} isPreview={isPreview} />
         </div>
       </main>
     </div>
