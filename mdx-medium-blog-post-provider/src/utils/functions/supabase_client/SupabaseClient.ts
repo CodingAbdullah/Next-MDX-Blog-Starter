@@ -1,13 +1,14 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import getSupabaseConfig from './SupabaseConfig';
 
-// Creating and exporting a Supabase client instance
+// Anonymous (public, RLS-restricted) Supabase client used for all public reads and the CLI.
+// No session is persisted: it never acts on behalf of a signed-in user.
 const getSupabaseClient = (): SupabaseClient => {
-    const supabase: SupabaseClient = createClient(
-        "https://vssfecrjoeeinwredhfj.supabase.co",
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzc2ZlY3Jqb2VlaW53cmVkaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDU5MTM3ODAsImV4cCI6MjA2MTQ4OTc4MH0.d8k2y9NQL313D8DS53_DI3tLgxYpBnyRAX7jouVaENo"
-    );
+    const { url, anonKey } = getSupabaseConfig();
 
-    return supabase;
+    return createClient(url, anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+    });
 };
 
 export default getSupabaseClient;
